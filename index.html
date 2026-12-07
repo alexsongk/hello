@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日鼓励</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #eef8ee 0%, #dcefdd 100%);
+      color: #2d2a26;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(40, 80, 40, 0.08);
+    }
+    .weekday {
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #6a9a70;
+    }
+    .date {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .divider {
+      width: 40px;
+      height: 3px;
+      background: #cfe5d0;
+      border-radius: 2px;
+      margin: 28px auto;
+    }
+    .quote {
+      min-height: 4.8em;
+      font-size: 20px;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.25s ease;
+    }
+    .quote.fade { opacity: 0; }
+    .actions {
+      margin-top: 32px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 14px 0;
+      font-size: 17px;
+      font-family: inherit;
+      color: #fff;
+      background: #5a9a63;
+      border: 2px solid #5a9a63;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover { background: #4a8753; border-color: #4a8753; }
+    button:active { transform: scale(0.97); }
+    button.secondary {
+      color: #4a8753;
+      background: #fff;
+    }
+    button.secondary:hover { background: #f0f8f0; }
+    @media (max-width: 400px) {
+      .card { padding: 32px 20px; }
+      .date { font-size: 24px; }
+      .quote { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="weekday" id="weekday"></div>
+    <div class="date" id="date"></div>
+    <div class="divider"></div>
+    <p class="quote" id="quote"></p>
+    <div class="actions">
+      <button id="btn">换一句</button>
+      <button id="copy" class="secondary">复制</button>
+    </div>
+  </main>
+
+  <script>
+    const quotes = [
+      "你已经比昨天的自己更好了。",
+      "慢一点没关系，重要的是一直在走。",
+      "今天的努力，是明天的底气。",
+      "你比你想象的更勇敢、更坚强。",
+      "允许自己休息，但不要放弃。",
+      "每一个小进步都值得被庆祝。",
+      "别怕，所有的路都算数。",
+      "你值得被温柔以待，包括被自己。",
+      "困难只是暂时的，你会熬过去的。",
+      "相信自己，你一直都做得很好。",
+      "种一棵树最好的时间是十年前，其次是现在。",
+      "今天也辛苦了，给自己一个拥抱吧。",
+      "星光不问赶路人，时光不负有心人。",
+      "你的坚持，终将美好。",
+      "做最好的自己，剩下的交给时间。"
+    ];
+
+    const now = new Date();
+    const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    document.getElementById("weekday").textContent = weekdays[now.getDay()];
+    document.getElementById("date").textContent =
+      `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+    const quoteEl = document.getElementById("quote");
+    let last = -1;
+
+    function pick() {
+      let i;
+      do { i = Math.floor(Math.random() * quotes.length); } while (i === last);
+      last = i;
+      return quotes[i];
+    }
+
+    quoteEl.textContent = pick();
+
+    document.getElementById("btn").addEventListener("click", () => {
+      quoteEl.classList.add("fade");
+      setTimeout(() => {
+        quoteEl.textContent = pick();
+        quoteEl.classList.remove("fade");
+      }, 250);
+    });
+
+    const copyBtn = document.getElementById("copy");
+    let copyTimer;
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      const text = quoteEl.textContent;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        ok = fallbackCopy(text);
+      }
+      copyBtn.textContent = ok ? "已复制 ✓" : "复制失败";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyBtn.textContent = "复制"; }, 1500);
+    });
+  </script>
+</body>
+</html>
